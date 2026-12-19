@@ -9,6 +9,9 @@
       tailwind.config = {
         theme: {
           extend: {
+            fontFamily: {
+              sans: ['"GoToSans"', "sans-serif"],
+            },
             colors: {
               gojek: "#00AA13",
               gojekDark: "#00880f",
@@ -19,6 +22,27 @@
       };
     </script>
     <style>
+      @font-face {
+        font-family: "GoToSans";
+        src: url("Font/GoToSans-ExtendedLight.ttf") format("truetype");
+        font-weight: 300;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "GoToSans";
+        src: url("Font/GoToSans-ExtendedBold.ttf") format("truetype");
+        font-weight: 400 700;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "GoToSans";
+        src: url("Font/GoToSans-ExtendedExtraBold.ttf") format("truetype");
+        font-weight: 800;
+        font-style: normal;
+        font-display: swap;
+      }
       @keyframes stampPop {
         0% {
           transform: scale(2.1) rotate(-18deg);
@@ -49,7 +73,7 @@
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   </head>
-  <body class="bg-[#e9f2ec] text-[#1c2421] min-h-screen pb-12 antialiased">
+  <body class="bg-[#e9f2ec] text-[#1c2421] min-h-screen pb-12 antialiased font-sans font-bold">
     <div class="max-w-5xl mx-auto p-3 sm:p-5">
       <!-- Header E-Book -->
       <div class="bg-gradient-to-br from-gojek to-gojekDark text-white rounded-2xl p-4 sm:p-5 mb-4 shadow-lg shadow-gojek/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -58,7 +82,7 @@
             YUKLIBUR • TRAVEL PASS 2026
           </span>
           <h1 class="text-xl sm:text-2xl font-extrabold leading-tight">My Bandung Journey</h1>
-          <p id="custGreeting" class="text-xs sm:text-sm text-white/90 mt-0.5">Memuat data peserta...</p>
+          <p id="custGreeting" class="text-xs sm:text-sm font-light text-white/90 mt-0.5">Memuat data peserta...</p>
         </div>
         <!-- Progress Ringkas di Header -->
         <div id="headerProgress" class="hidden bg-white/15 backdrop-blur-sm rounded-xl px-4 py-2.5 min-w-[200px]">
@@ -72,21 +96,52 @@
         </div>
       </div>
 
-      <!-- Form fallback jika link dibuka tanpa ?id= -->
-      <div id="loginBox" class="hidden max-w-md mx-auto bg-white rounded-2xl p-5 border border-[#e2ece5] mb-4 shadow-sm">
-        <h3 class="font-bold text-base mb-3">Masukkan ID Travel Pass</h3>
-        <input
-          type="text"
-          id="custIdInput"
-          placeholder="Contoh: TP001"
-          class="w-full px-3.5 py-3 border border-[#cfdcd3] rounded-xl text-sm mb-3 focus:outline-none focus:border-gojek focus:ring-2 focus:ring-gojek/20"
-        />
-        <button
-          onclick="bukaPass()"
-          class="w-full bg-gojek hover:bg-gojekDark active:scale-[0.98] text-white font-bold text-sm py-3 rounded-xl transition"
-        >
-          Buka E-Book Saya
-        </button>
+      <!-- Form Registrasi Customer (saat pertama kali scan QR link GitHub Pages) -->
+      <div id="registerBox" class="hidden max-w-md mx-auto bg-white rounded-2xl p-5 sm:p-6 border border-[#e2ece5] mb-4 shadow-sm">
+        <h3 class="font-extrabold text-lg text-[#1c2421] mb-1">Aktivasi Travel Pass</h3>
+        <p class="text-xs font-light text-[#5b6e62] mb-4">
+          Lengkapi data diri Anda terlebih dahulu untuk membuka E-Book dan mengumpulkan stamp.
+        </p>
+        <form id="registerForm" onsubmit="daftarCustomer(event)" class="space-y-3">
+          <div>
+            <label for="regNama" class="block text-xs font-bold text-[#1c2421] mb-1">Nama Lengkap</label>
+            <input
+              type="text"
+              id="regNama"
+              required
+              placeholder="Contoh: Budi Santoso"
+              class="w-full px-3.5 py-2.5 border border-[#cfdcd3] rounded-xl text-sm font-bold focus:outline-none focus:border-gojek focus:ring-2 focus:ring-gojek/20"
+            />
+          </div>
+          <div>
+            <label for="regWa" class="block text-xs font-bold text-[#1c2421] mb-1">Nomor WA / GoPay</label>
+            <input
+              type="tel"
+              id="regWa"
+              required
+              placeholder="Contoh: 081234567890"
+              class="w-full px-3.5 py-2.5 border border-[#cfdcd3] rounded-xl text-sm font-bold focus:outline-none focus:border-gojek focus:ring-2 focus:ring-gojek/20"
+            />
+          </div>
+          <div>
+            <label for="regAsal" class="block text-xs font-bold text-[#1c2421] mb-1">Asal Kota / Daerah</label>
+            <input
+              type="text"
+              id="regAsal"
+              required
+              placeholder="Contoh: Jakarta / Bandung"
+              class="w-full px-3.5 py-2.5 border border-[#cfdcd3] rounded-xl text-sm font-bold focus:outline-none focus:border-gojek focus:ring-2 focus:ring-gojek/20"
+            />
+          </div>
+          <button
+            type="submit"
+            id="regBtn"
+            class="w-full bg-gojek hover:bg-gojekDark active:scale-[0.98] text-white font-extrabold text-sm py-3 rounded-xl transition shadow-sm"
+          >
+            Buka E-Book Saya
+          </button>
+          <div id="regMsg" class="hidden p-3 rounded-xl text-xs font-bold bg-[#fdecec] text-[#b91c1c]"></div>
+        </form>
       </div>
 
       <!-- Konten Utama E-Book -->
@@ -152,7 +207,7 @@
         <div class="mt-6 bg-white rounded-2xl p-4 border border-[#dce8e0] shadow-sm">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-extrabold text-[#1c2421]">Daftar Rute &amp; Status Validasi</h2>
-            <span class="text-[11px] text-[#5b6e62]">Tap tombol untuk munculkan QR</span>
+            <span class="text-[11px] font-light text-[#5b6e62]">Tap tombol untuk munculkan QR</span>
           </div>
           <div id="merchantList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
@@ -163,9 +218,9 @@
     <div id="qrModal" class="hidden fixed inset-0 bg-black/65 items-center justify-center p-5 z-50 backdrop-blur-[2px]">
       <div class="bg-white rounded-3xl p-6 w-full max-w-[340px] text-center shadow-2xl">
         <h3 id="modalMerchantName" class="text-lg font-extrabold mb-1">Merchant</h3>
-        <p class="text-xs text-[#5b6e62] mb-4">Tunjukkan QR ini ke SPG di lokasi untuk validasi kunjungan.</p>
+        <p class="text-xs font-light text-[#5b6e62] mb-4">Tunjukkan QR ini ke SPG di lokasi untuk validasi kunjungan.</p>
         <div id="qrcode" class="flex justify-center p-3 bg-white border-2 border-[#e2ece5] rounded-2xl mb-3.5"></div>
-        <div class="text-xs text-gojek font-semibold mb-4 animate-pulse">Menunggu scan dari SPG...</div>
+        <div class="text-xs text-gojek font-bold mb-4 animate-pulse">Menunggu scan dari SPG...</div>
         <button
           onclick="tutupModal()"
           class="w-full bg-[#e6efe8] hover:bg-[#d7e5db] text-[#1c2421] font-bold text-sm py-3 rounded-xl transition"
@@ -177,8 +232,14 @@
 
     <script src="config.js"></script>
     <script>
+      const CUST_STORAGE_KEY = "tp_customer_id";
       const params = new URLSearchParams(window.location.search);
-      let currentCustId = (params.get("id") || "").trim().toUpperCase();
+      const urlId = (params.get("id") || "").trim().toUpperCase();
+      if (urlId) {
+        localStorage.setItem(CUST_STORAGE_KEY, urlId);
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      let currentCustId = (localStorage.getItem(CUST_STORAGE_KEY) || "").trim().toUpperCase();
       let pollTimer = null;
       let activeMerchantId = null;
       let currentPage = "all";
@@ -214,19 +275,58 @@
       });
       setPage("all");
 
-      function bukaPass() {
-        const val = document.getElementById("custIdInput").value.trim().toUpperCase();
-        if (val) window.location.search = "?id=" + encodeURIComponent(val);
+      async function daftarCustomer(e) {
+        e.preventDefault();
+        const nama = document.getElementById("regNama").value.trim();
+        const noWa = document.getElementById("regWa").value.trim();
+        const asal = document.getElementById("regAsal").value.trim();
+        const btn = document.getElementById("regBtn");
+        const msgEl = document.getElementById("regMsg");
+
+        if (!nama || !noWa || !asal) return;
+
+        msgEl.classList.add("hidden");
+        btn.disabled = true;
+        btn.textContent = "Memproses...";
+
+        try {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "registerCustomer",
+              nama,
+              no_wa: noWa,
+              asal,
+            }),
+          });
+          const data = await res.json();
+          if (!data.ok || !data.customer || !data.customer.id) {
+            msgEl.textContent = data.message || "Gagal mendaftar. Pastikan Apps Script sudah diperbarui.";
+            msgEl.classList.remove("hidden");
+            return;
+          }
+
+          currentCustId = String(data.customer.id).trim().toUpperCase();
+          localStorage.setItem(CUST_STORAGE_KEY, currentCustId);
+          await loadCustomer();
+        } catch (err) {
+          msgEl.textContent = "Gagal terhubung ke server. Coba lagi.";
+          msgEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Buka E-Book Saya";
+        }
       }
 
       async function loadCustomer(animateId = null) {
-        const loginBox = document.getElementById("loginBox");
+        const registerBox = document.getElementById("registerBox");
         const mainContent = document.getElementById("mainContent");
         const headerProgress = document.getElementById("headerProgress");
 
         if (!currentCustId) {
-          document.getElementById("custGreeting").textContent = "Silakan masukkan ID peserta Anda.";
-          loginBox.classList.remove("hidden");
+          document.getElementById("custGreeting").textContent = "Silakan isi data diri Anda untuk membuka E-Book.";
+          registerBox.classList.remove("hidden");
           return;
         }
 
@@ -234,16 +334,18 @@
           const res = await fetch(`${API_URL}?action=getCustomer&id=${encodeURIComponent(currentCustId)}`);
           const data = await res.json();
           if (!data.ok) {
-            document.getElementById("custGreeting").textContent = data.message || "ID tidak ditemukan.";
-            loginBox.classList.remove("hidden");
+            localStorage.removeItem(CUST_STORAGE_KEY);
+            currentCustId = "";
+            document.getElementById("custGreeting").textContent = "Silakan isi data diri Anda untuk membuka E-Book.";
+            registerBox.classList.remove("hidden");
             return;
           }
 
           const c = data.customer;
-          loginBox.classList.add("hidden");
+          registerBox.classList.add("hidden");
           mainContent.classList.remove("hidden");
           headerProgress.classList.remove("hidden");
-          document.getElementById("custGreeting").textContent = `Halo, ${c.nama} (${c.id})`;
+          document.getElementById("custGreeting").textContent = `Halo, ${c.nama}`;
 
           const total = Number(c.total_stamp) || 0;
           document.getElementById("progressText").textContent = `${total} / 8 Stamp`;
