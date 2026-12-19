@@ -8,5 +8,5 @@ const MERCHANTS = [
   { id: "M05", nama: "Wale Warung Lela", promo: "Free makanan" },
   { id: "M06", nama: "Warisan Kue Oleh-Oleh", promo: "Voucher potongan harga" },
   { id: "M07", nama: "Wahoo Waterworld", promo: "Free makanan" },
-  { id: "M08", nama: "Pasar Parahyangan", promo: "Voucher belanja" },
+  { id: "M08", nama: "Bumi Hejo", promo: "Voucher belanja" },
 ];

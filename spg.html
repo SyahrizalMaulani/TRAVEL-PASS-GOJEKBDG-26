@@ -144,7 +144,7 @@
           { facingMode: "environment" },
           { fps: 10, qrbox: { width: 230, height: 230 } },
           async (decodedText) => {
-            await html5QrCode.stop();
+            try { await html5QrCode.stop(); } catch {}
             try {
               const qr = JSON.parse(decodedText);
               if (qr.merchant_id !== spgSession.merchant_id) {
@@ -165,9 +165,11 @@
     }
 
     async function kirimValidasiManual() {
-      const custId = document.getElementById("manualCustId").value.trim().toUpperCase();
+      const inputEl = document.getElementById("manualCustId");
+      const custId = inputEl.value.trim().toUpperCase();
       if (!custId) return;
       await kirimStamp(custId);
+      inputEl.value = "";
     }
 
     async function kirimStamp(customerId) {

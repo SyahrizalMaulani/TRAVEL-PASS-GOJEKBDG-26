@@ -21,51 +21,141 @@
     <style>
       @keyframes stampPop {
         0% {
-          transform: scale(2.2) rotate(-25deg);
+          transform: scale(2.1) rotate(-18deg);
           opacity: 0;
         }
+        70% {
+          transform: scale(0.95) rotate(-6deg);
+          opacity: 1;
+        }
         100% {
-          transform: scale(1) rotate(-10deg);
+          transform: scale(1) rotate(-8deg);
           opacity: 1;
         }
       }
       .animate-stamp-pop {
-        animation: stampPop 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+        animation: stampPop 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+      }
+      .stamp-sticker-settled {
+        transform: rotate(-8deg);
+      }
+      /* Ukuran fisik referensi 4cm saat dicetak / tampilan penuh */
+      @media print {
+        .stamp-sticker-img {
+          width: 4cm !important;
+          height: 4cm !important;
+        }
       }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   </head>
-  <body class="bg-[#f3f7f4] text-[#1c2421] min-h-screen pb-10 antialiased">
-    <div class="max-w-md mx-auto p-4">
+  <body class="bg-[#e9f2ec] text-[#1c2421] min-h-screen pb-12 antialiased">
+    <div class="max-w-5xl mx-auto p-3 sm:p-5">
       <!-- Header E-Book -->
-      <div class="bg-gradient-to-br from-gojek to-gojekDark text-white rounded-2xl p-5 mb-4 shadow-lg shadow-gojek/20">
-        <span class="inline-block bg-gojekLime text-[#102a13] text-[11px] font-extrabold px-2.5 py-1 rounded-full mb-2 tracking-wide"> YUKLIBUR • TRAVEL PASS 2026 </span>
-        <h1 class="text-2xl font-extrabold leading-tight mb-1">My Bandung Journey</h1>
-        <p id="custGreeting" class="text-sm text-white/90">Memuat data peserta...</p>
+      <div class="bg-gradient-to-br from-gojek to-gojekDark text-white rounded-2xl p-4 sm:p-5 mb-4 shadow-lg shadow-gojek/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <span class="inline-block bg-gojekLime text-[#102a13] text-[11px] font-extrabold px-2.5 py-1 rounded-full mb-1.5 tracking-wide">
+            YUKLIBUR • TRAVEL PASS 2026
+          </span>
+          <h1 class="text-xl sm:text-2xl font-extrabold leading-tight">My Bandung Journey</h1>
+          <p id="custGreeting" class="text-xs sm:text-sm text-white/90 mt-0.5">Memuat data peserta...</p>
+        </div>
+        <!-- Progress Ringkas di Header -->
+        <div id="headerProgress" class="hidden bg-white/15 backdrop-blur-sm rounded-xl px-4 py-2.5 min-w-[200px]">
+          <div class="flex justify-between items-center text-xs font-bold mb-1.5">
+            <span>Progres Stamp</span>
+            <span id="progressText" class="text-gojekLime">0 / 8 Stamp</span>
+          </div>
+          <div class="h-2 bg-black/20 rounded-full overflow-hidden">
+            <div id="progressFill" class="h-full bg-gojekLime w-0 transition-all duration-500 rounded-full"></div>
+          </div>
+        </div>
       </div>
 
       <!-- Form fallback jika link dibuka tanpa ?id= -->
-      <div id="loginBox" class="hidden bg-white rounded-2xl p-5 border border-[#e2ece5] mb-4 shadow-sm">
+      <div id="loginBox" class="hidden max-w-md mx-auto bg-white rounded-2xl p-5 border border-[#e2ece5] mb-4 shadow-sm">
         <h3 class="font-bold text-base mb-3">Masukkan ID Travel Pass</h3>
-        <input type="text" id="custIdInput" placeholder="Contoh: TP001" class="w-full px-3.5 py-3 border border-[#cfdcd3] rounded-xl text-sm mb-3 focus:outline-none focus:border-gojek focus:ring-2 focus:ring-gojek/20" />
-        <button onclick="bukaPass()" class="w-full bg-gojek hover:bg-gojekDark active:scale-[0.98] text-white font-bold text-sm py-3 rounded-xl transition">Buka E-Book Saya</button>
+        <input
+          type="text"
+          id="custIdInput"
+          placeholder="Contoh: TP001"
+          class="w-full px-3.5 py-3 border border-[#cfdcd3] rounded-xl text-sm mb-3 focus:outline-none focus:border-gojek focus:ring-2 focus:ring-gojek/20"
+        />
+        <button
+          onclick="bukaPass()"
+          class="w-full bg-gojek hover:bg-gojekDark active:scale-[0.98] text-white font-bold text-sm py-3 rounded-xl transition"
+        >
+          Buka E-Book Saya
+        </button>
       </div>
 
-      <!-- Konten Utama -->
+      <!-- Konten Utama E-Book -->
       <div id="mainContent" class="hidden">
-        <!-- Progress Bar -->
-        <div class="bg-white rounded-2xl p-4 mb-4 border border-[#e2ece5] shadow-sm">
-          <div class="flex justify-between items-center text-xs font-bold mb-2">
-            <span>Progres Stamp</span>
-            <span id="progressText" class="text-gojek">0 / 8 Stamp</span>
+        <!-- Navigasi Halaman E-Book -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 bg-white p-2 rounded-2xl border border-[#dce8e0] shadow-sm">
+          <div class="flex flex-wrap gap-1.5" id="pageTabs">
+            <button data-page="all" class="page-tab px-3 py-1.5 rounded-xl text-xs font-bold transition">Semua Halaman</button>
+            <button data-page="cover" class="page-tab px-3 py-1.5 rounded-xl text-xs font-bold transition">Cover &amp; Promo</button>
+            <button data-page="guide" class="page-tab px-3 py-1.5 rounded-xl text-xs font-bold transition">Panduan</button>
+            <button data-page="route1" class="page-tab px-3 py-1.5 rounded-xl text-xs font-bold transition">Rute 1–3</button>
+            <button data-page="route2" class="page-tab px-3 py-1.5 rounded-xl text-xs font-bold transition">Rute 4–8</button>
           </div>
-          <div class="h-2.5 bg-[#e6efe8] rounded-full overflow-hidden">
-            <div id="progressFill" class="h-full bg-gojek w-0 transition-all duration-500 rounded-full"></div>
+          <span class="text-[11px] text-[#5b6e62] font-semibold px-2">
+            Tap lingkaran <b>STAMP HERE</b> untuk validasi QR
+          </span>
+        </div>
+
+        <!-- Container Halaman E-Book -->
+        <div id="ebookPages" class="flex flex-col gap-5">
+          <!-- Halaman 1: Cover -->
+          <div data-page-block="cover" class="ebook-page bg-white rounded-2xl overflow-hidden shadow-md border border-[#d7e5db]">
+            <img
+              src="assets/Travel-Pass---Cover@4x.png"
+              alt="Cover Travel Pass Bandung"
+              class="w-full h-auto block select-none"
+              loading="lazy"
+            />
+          </div>
+
+          <!-- Halaman 2: Guide (Page 1-2) -->
+          <div data-page-block="guide" class="ebook-page bg-white rounded-2xl overflow-hidden shadow-md border border-[#d7e5db]">
+            <img
+              src="assets/Travel-Pass---Page-1---2@4x.png"
+              alt="Panduan Travel Pass Bandung"
+              class="w-full h-auto block select-none"
+              loading="lazy"
+            />
+          </div>
+
+          <!-- Halaman 3: Rute 1-3 (Page 2-3) -->
+          <div data-page-block="route1" class="ebook-page relative bg-white rounded-2xl overflow-hidden shadow-md border border-[#d7e5db]">
+            <img
+              src="assets/Travel-Pass---Page-2---3@4x.png"
+              alt="Rute Travel Pass 1-3"
+              class="w-full h-auto block select-none"
+            />
+            <div id="overlay-route1" class="absolute inset-0"></div>
+          </div>
+
+          <!-- Halaman 4: Rute 4-8 (Page 3-4) -->
+          <div data-page-block="route2" class="ebook-page relative bg-white rounded-2xl overflow-hidden shadow-md border border-[#d7e5db]">
+            <img
+              src="assets/Travel-Pass---Page-3---4@4x.png"
+              alt="Rute Travel Pass 4-8"
+              class="w-full h-auto block select-none"
+            />
+            <div id="overlay-route2" class="absolute inset-0"></div>
           </div>
         </div>
 
-        <!-- Daftar 8 Merchant -->
-        <div id="merchantList" class="flex flex-col gap-3"></div>
+        <!-- Ringkasan Cepat (Memudahkan Tap di Layar HP Kecil) -->
+        <div class="mt-6 bg-white rounded-2xl p-4 border border-[#dce8e0] shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-extrabold text-[#1c2421]">Daftar Rute &amp; Status Validasi</h2>
+            <span class="text-[11px] text-[#5b6e62]">Tap tombol untuk munculkan QR</span>
+          </div>
+          <div id="merchantList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
       </div>
     </div>
 
@@ -76,7 +166,12 @@
         <p class="text-xs text-[#5b6e62] mb-4">Tunjukkan QR ini ke SPG di lokasi untuk validasi kunjungan.</p>
         <div id="qrcode" class="flex justify-center p-3 bg-white border-2 border-[#e2ece5] rounded-2xl mb-3.5"></div>
         <div class="text-xs text-gojek font-semibold mb-4 animate-pulse">Menunggu scan dari SPG...</div>
-        <button onclick="tutupModal()" class="w-full bg-[#e6efe8] hover:bg-[#d7e5db] text-[#1c2421] font-bold text-sm py-3 rounded-xl transition">Tutup</button>
+        <button
+          onclick="tutupModal()"
+          class="w-full bg-[#e6efe8] hover:bg-[#d7e5db] text-[#1c2421] font-bold text-sm py-3 rounded-xl transition"
+        >
+          Tutup
+        </button>
       </div>
     </div>
 
@@ -86,6 +181,38 @@
       let currentCustId = (params.get("id") || "").trim().toUpperCase();
       let pollTimer = null;
       let activeMerchantId = null;
+      let currentPage = "all";
+
+      // Koordinat presisi pusat & diameter lingkaran "STAMP HERE" pada masing-masing gambar halaman
+      const STAMP_SPOTS = {
+        M01: { page: "route1", cx: 90.56, cy: 36.76, dw: 11.49 },
+        M02: { page: "route1", cx: 90.56, cy: 59.82, dw: 11.49 },
+        M03: { page: "route1", cx: 90.56, cy: 83.24, dw: 11.49 },
+        M04: { page: "route2", cx: 38.65, cy: 24.18, dw: 11.49 },
+        M05: { page: "route2", cx: 38.65, cy: 49.93, dw: 11.49 },
+        M06: { page: "route2", cx: 38.66, cy: 74.97, dw: 11.47 },
+        M07: { page: "route2", cx: 89.47, cy: 27.91, dw: 11.49 },
+        M08: { page: "route2", cx: 89.47, cy: 52.19, dw: 11.49 },
+      };
+
+      function setPage(page) {
+        currentPage = page;
+        document.querySelectorAll(".page-tab").forEach((btn) => {
+          const active = btn.dataset.page === page;
+          btn.className = active
+            ? "page-tab px-3 py-1.5 rounded-xl text-xs font-bold transition bg-gojek text-white shadow-sm"
+            : "page-tab px-3 py-1.5 rounded-xl text-xs font-bold transition bg-[#f0f6f2] text-[#1c2421] hover:bg-[#dfece4]";
+        });
+        document.querySelectorAll(".ebook-page").forEach((el) => {
+          const show = page === "all" || el.dataset.pageBlock === page;
+          el.classList.toggle("hidden", !show);
+        });
+      }
+
+      document.querySelectorAll(".page-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setPage(btn.dataset.page));
+      });
+      setPage("all");
 
       function bukaPass() {
         const val = document.getElementById("custIdInput").value.trim().toUpperCase();
@@ -95,6 +222,7 @@
       async function loadCustomer(animateId = null) {
         const loginBox = document.getElementById("loginBox");
         const mainContent = document.getElementById("mainContent");
+        const headerProgress = document.getElementById("headerProgress");
 
         if (!currentCustId) {
           document.getElementById("custGreeting").textContent = "Silakan masukkan ID peserta Anda.";
@@ -114,22 +242,70 @@
           const c = data.customer;
           loginBox.classList.add("hidden");
           mainContent.classList.remove("hidden");
+          headerProgress.classList.remove("hidden");
           document.getElementById("custGreeting").textContent = `Halo, ${c.nama} (${c.id})`;
 
           const total = Number(c.total_stamp) || 0;
           document.getElementById("progressText").textContent = `${total} / 8 Stamp`;
           document.getElementById("progressFill").style.width = `${(total / 8) * 100}%`;
 
-          renderMerchants(c.stamps, animateId);
-
+          let justStampedId = animateId;
           if (activeMerchantId && c.stamps[activeMerchantId]) {
-            const stampedId = activeMerchantId;
+            justStampedId = activeMerchantId;
             tutupModal();
-            renderMerchants(c.stamps, stampedId);
           }
+
+          renderEbookStamps(c.stamps, justStampedId);
+          renderMerchants(c.stamps, justStampedId);
         } catch (err) {
           document.getElementById("custGreeting").textContent = "Gagal memuat data. Coba muat ulang.";
         }
+      }
+
+      function renderEbookStamps(stamps, animateId) {
+        const overlay1 = document.getElementById("overlay-route1");
+        const overlay2 = document.getElementById("overlay-route2");
+        overlay1.innerHTML = "";
+        overlay2.innerHTML = "";
+
+        MERCHANTS.forEach((m) => {
+          const spot = STAMP_SPOTS[m.id];
+          if (!spot) return;
+
+          const waktu = stamps[m.id];
+          const isStamped = Boolean(waktu);
+          const container = spot.page === "route1" ? overlay1 : overlay2;
+
+          const el = document.createElement("button");
+          el.type = "button";
+          el.style.left = `${spot.cx}%`;
+          el.style.top = `${spot.cy}%`;
+          el.style.width = `${spot.dw}%`;
+          el.style.aspectRatio = "1 / 1";
+          el.style.transform = "translate(-50%, -50%)";
+
+          if (isStamped) {
+            el.className =
+              "absolute rounded-full flex items-center justify-center p-[8%] bg-white/90 cursor-default focus:outline-none";
+            el.title = `${m.nama} — Tervalidasi: ${waktu}`;
+            const animClass = animateId === m.id ? "animate-stamp-pop" : "stamp-sticker-settled";
+            el.innerHTML = `
+              <img
+                src="assets/YUKLIBUR@4x.png"
+                alt="Stiker ${m.nama}"
+                class="stamp-sticker-img w-full h-full object-contain drop-shadow-md ${animClass}"
+              />
+            `;
+          } else {
+            el.className =
+              "absolute rounded-full cursor-pointer hover:bg-gojek/15 active:scale-95 transition ring-2 ring-gojek/45 hover:ring-gojek focus:outline-none";
+            el.title = `Tap untuk validasi ${m.nama}`;
+            el.setAttribute("aria-label", `Validasi ${m.nama}`);
+            el.addEventListener("click", () => bukaQR(m.id, m.nama));
+          }
+
+          container.appendChild(el);
+        });
       }
 
       function renderMerchants(stamps, animateId) {
@@ -142,32 +318,36 @@
 
           const card = document.createElement("div");
           card.className = isStamped
-            ? "rounded-2xl p-4 border-2 border-gojek bg-[#f5fff6] flex justify-between items-center gap-3 transition"
-            : "rounded-2xl p-4 border-2 border-[#e2ece5] bg-white flex justify-between items-center gap-3 transition";
+            ? "rounded-2xl p-3.5 border-2 border-gojek bg-[#f5fff6] flex justify-between items-center gap-3 transition"
+            : "rounded-2xl p-3.5 border border-[#e2ece5] bg-[#fafdfb] flex justify-between items-center gap-3 transition";
 
-          const rightHtml = isStamped
-            ? `<div class="w-[74px] h-[74px] rounded-full bg-gojekLime border-[3px] border-dashed border-gojek text-[#006b0c] flex flex-col items-center justify-center font-black text-[11px] text-center -rotate-12 shadow-md shadow-gojek/20 shrink-0 ${
-                animateId === m.id ? "animate-stamp-pop" : ""
-              }">
-               <span>STAMPED</span>
-               <span class="text-base leading-none mt-0.5">✓</span>
-             </div>`
-            : `<button
-               onclick="bukaQR('${m.id}', '${m.nama}')"
-               class="bg-gojek hover:bg-gojekDark active:scale-95 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl whitespace-nowrap transition shadow-sm"
-             >
-               Validasi
-             </button>`;
-
-          card.innerHTML = `
-          <div class="flex-1 min-w-0">
+          const info = document.createElement("div");
+          info.className = "flex-1 min-w-0";
+          info.innerHTML = `
             <div class="text-[11px] font-extrabold text-gojek uppercase tracking-wide">Rute ${idx + 1} • ${m.id}</div>
-            <div class="text-base font-extrabold text-[#1c2421] my-0.5 leading-snug">${m.nama}</div>
-            <span class="inline-block text-xs bg-[#eef8f0] text-[#007a0e] px-2 py-0.5 rounded-md font-semibold">${m.promo}</span>
-            ${isStamped ? `<span class="block text-[11px] text-[#5b6e62] mt-1.5">Tervalidasi: ${waktu}</span>` : ""}
-          </div>
-          ${rightHtml}
-        `;
+            <div class="text-sm font-extrabold text-[#1c2421] leading-snug truncate">${m.nama}</div>
+            <span class="inline-block text-[11px] bg-[#eef8f0] text-[#007a0e] px-2 py-0.5 rounded-md font-semibold mt-0.5">${m.promo}</span>
+            ${isStamped ? `<span class="block text-[11px] text-[#5b6e62] mt-1">Tervalidasi: ${waktu}</span>` : ""}
+          `;
+          card.appendChild(info);
+
+          if (isStamped) {
+            const stickerWrap = document.createElement("div");
+            stickerWrap.className = `w-14 h-14 rounded-full bg-white border border-gojek/40 p-1.5 flex items-center justify-center shrink-0 shadow-sm ${
+              animateId === m.id ? "animate-stamp-pop" : ""
+            }`;
+            stickerWrap.innerHTML = `<img src="assets/YUKLIBUR@4x.png" alt="Stamped" class="w-full h-full object-contain" />`;
+            card.appendChild(stickerWrap);
+          } else {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className =
+              "bg-gojek hover:bg-gojekDark active:scale-95 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl whitespace-nowrap transition shadow-sm";
+            btn.textContent = "Validasi";
+            btn.addEventListener("click", () => bukaQR(m.id, m.nama));
+            card.appendChild(btn);
+          }
+
           listEl.appendChild(card);
         });
       }
@@ -194,7 +374,9 @@
         modal.classList.add("flex");
 
         if (pollTimer) clearInterval(pollTimer);
-        pollTimer = setInterval(() => loadCustomer(), 3000);
+        pollTimer = setInterval(() => {
+          if (!document.hidden) loadCustomer();
+        }, 3000);
       }
 
       function tutupModal() {
