@@ -93,8 +93,8 @@
       <div class="flex gap-2">
         <input
           type="text"
-          id="manualCustId"
-          placeholder="ID Customer (TP001)"
+          id="manualCustNama"
+          placeholder="Nama Customer (Contoh: Budi Santoso)"
           class="flex-1 px-3.5 py-2.5 border border-[#cfdcd3] rounded-xl text-sm focus:outline-none focus:border-gojek"
         />
         <button
@@ -174,11 +174,17 @@
             try {
               const qr = JSON.parse(decodedText);
               if (qr.merchant_id !== spgSession.merchant_id) {
-                tampilMsg("scanMsg", `QR ini untuk ${qr.merchant_id}, bukan ${spgSession.merchant_id}!`, false);
+                const qrMerchant = MERCHANTS.find((m) => m.id === qr.merchant_id);
+                const qrMerchantName = qrMerchant ? qrMerchant.nama : qr.merchant_id;
+                tampilMsg(
+                  "scanMsg",
+                  `QR ini untuk ${qrMerchantName}, Silahkan pilih merchant ${spgSession.nama_merchant}`,
+                  false
+                );
                 document.getElementById("rescanBtn").classList.remove("hidden");
                 return;
               }
-              await kirimStamp(qr.customer_id);
+              await kirimStamp({ customer_id: qr.customer_id });
             } catch {
               tampilMsg("scanMsg", "Format QR tidak valid.", false);
               document.getElementById("rescanBtn").classList.remove("hidden");
@@ -191,26 +197,27 @@
     }
 
     async function kirimValidasiManual() {
-      const inputEl = document.getElementById("manualCustId");
-      const custId = inputEl.value.trim().toUpperCase();
-      if (!custId) return;
-      await kirimStamp(custId);
+      const inputEl = document.getElementById("manualCustNama");
+      const nama = inputEl.value.trim();
+      if (!nama) return;
+      await kirimStamp({ customer_nama: nama });
       inputEl.value = "";
     }
 
-    async function kirimStamp(customerId) {
+    async function kirimStamp(target) {
       try {
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            customer_id: customerId,
+            ...target,
             merchant_id: spgSession.merchant_id,
             pin: spgSession.pin
           })
         });
         const data = await res.json();
-        tampilMsg("scanMsg", data.ok ? `✅ ${customerId} berhasil di-stamp!` : `❌ ${data.message}`, data.ok);
+        const namaTampil = data.customer_nama || target.customer_nama || target.customer_id;
+        tampilMsg("scanMsg", data.ok ? `✅ ${namaTampil} berhasil di-stamp!` : `❌ ${data.message}`, data.ok);
       } catch (err) {
         tampilMsg("scanMsg", "Gagal mengirim validasi.", false);
       }
