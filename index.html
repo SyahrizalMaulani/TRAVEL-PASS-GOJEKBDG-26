@@ -78,70 +78,136 @@
       <!-- Header E-Book -->
       <div class="bg-gradient-to-br from-gojek to-gojekDark text-white rounded-2xl p-4 sm:p-5 mb-4 shadow-lg shadow-gojek/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <span class="inline-block bg-gojekLime text-[#102a13] text-[11px] font-extrabold px-2.5 py-1 rounded-full mb-1.5 tracking-wide">
-            YUKLIBUR • TRAVEL PASS 2026
-          </span>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <div class="bg-white rounded-xl px-2.5 py-1 shadow-sm inline-flex items-center">
+              <img src="assets/LOGO - GOJEK 2.png" alt="Gojek" class="h-6 w-auto object-contain" />
+            </div>
+            <span class="inline-block bg-gojekLime text-[#102a13] text-[11px] font-extrabold px-2.5 py-1 rounded-full tracking-wide">
+              YUKLIBUR • TRAVEL PASS 2026
+            </span>
+          </div>
           <h1 class="text-xl sm:text-2xl font-extrabold leading-tight">My Bandung Journey</h1>
           <p id="custGreeting" class="text-xs sm:text-sm font-light text-white/90 mt-0.5">Memuat data peserta...</p>
         </div>
-        <!-- Progress Ringkas di Header -->
-        <div id="headerProgress" class="hidden bg-white/15 backdrop-blur-sm rounded-xl px-4 py-2.5 min-w-[200px]">
-          <div class="flex justify-between items-center text-xs font-bold mb-1.5">
-            <span>Progres Stamp</span>
-            <span id="progressText" class="text-gojekLime">0 / 8 Stamp</span>
+        <!-- Progress Ringkas + Tombol Exit di Header -->
+        <div class="flex items-center gap-2.5 self-start sm:self-center">
+          <div id="headerProgress" class="hidden bg-white/15 backdrop-blur-sm rounded-xl px-4 py-2.5 min-w-[180px]">
+            <div class="flex justify-between items-center text-xs font-bold mb-1.5">
+              <span>Progres Stamp</span>
+              <span id="progressText" class="text-gojekLime">0 / 8 Stamp</span>
+            </div>
+            <div class="h-2 bg-black/20 rounded-full overflow-hidden">
+              <div id="progressFill" class="h-full bg-gojekLime w-0 transition-all duration-500 rounded-full"></div>
+            </div>
           </div>
-          <div class="h-2 bg-black/20 rounded-full overflow-hidden">
-            <div id="progressFill" class="h-full bg-gojekLime w-0 transition-all duration-500 rounded-full"></div>
-          </div>
+          <button
+            type="button"
+            id="exitBtn"
+            onclick="keluarPass()"
+            class="hidden bg-white/20 hover:bg-white/30 active:scale-95 text-white font-extrabold text-xs px-3.5 py-3 rounded-xl transition backdrop-blur-sm shrink-0"
+          >
+            Exit
+          </button>
         </div>
       </div>
 
-      <!-- Form Registrasi Customer (saat pertama kali scan QR link GitHub Pages) -->
+      <!-- Form Aktivasi / Masuk Customer -->
       <div id="registerBox" class="hidden max-w-md mx-auto bg-white rounded-2xl p-5 sm:p-6 border border-[#e2ece5] mb-4 shadow-sm">
-        <h3 class="font-extrabold text-lg text-[#1c2421] mb-1">Aktivasi Travel Pass</h3>
-        <p class="text-xs font-light text-[#5b6e62] mb-4">
-          Lengkapi data diri Anda terlebih dahulu untuk membuka E-Book dan mengumpulkan stamp.
-        </p>
-        <form id="registerForm" onsubmit="daftarCustomer(event)" class="space-y-3">
-          <div>
-            <label for="regNama" class="block text-xs font-bold text-[#1c2421] mb-1">Nama Lengkap</label>
-            <input
-              type="text"
-              id="regNama"
-              required
-              placeholder="Contoh: Budi Santoso"
-              class="w-full px-3.5 py-2.5 border border-[#cfdcd3] rounded-xl text-sm font-bold focus:outline-none focus:border-gojek focus:ring-2 focus:ring-gojek/20"
-            />
-          </div>
-          <div>
-            <label for="regWa" class="block text-xs font-bold text-[#1c2421] mb-1">Nomor WA / GoPay</label>
-            <input
-              type="tel"
-              id="regWa"
-              required
-              placeholder="Contoh: 081234567890"
-              class="w-full px-3.5 py-2.5 border border-[#cfdcd3] rounded-xl text-sm font-bold focus:outline-none focus:border-gojek focus:ring-2 focus:ring-gojek/20"
-            />
-          </div>
-          <div>
-            <label for="regAsal" class="block text-xs font-bold text-[#1c2421] mb-1">Asal Kota / Daerah</label>
-            <input
-              type="text"
-              id="regAsal"
-              required
-              placeholder="Contoh: Jakarta / Bandung"
-              class="w-full px-3.5 py-2.5 border border-[#cfdcd3] rounded-xl text-sm font-bold focus:outline-none focus:border-gojek focus:ring-2 focus:ring-gojek/20"
-            />
-          </div>
+        <!-- Pilihan 2 Tab: Belum Aktivasi vs Sudah Aktivasi -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#f0f6f2] rounded-xl mb-4">
           <button
-            type="submit"
-            id="regBtn"
-            class="w-full bg-gojek hover:bg-gojekDark active:scale-[0.98] text-white font-extrabold text-sm py-3 rounded-xl transition shadow-sm"
+            type="button"
+            id="tabBelum"
+            onclick="switchAuthTab('register')"
+            class="py-2 rounded-lg text-xs font-extrabold transition bg-gojek text-white shadow-sm"
           >
-            Buka E-Book Saya
+            Belum Aktivasi
           </button>
-          <div id="regMsg" class="hidden p-3 rounded-xl text-xs font-bold bg-[#fdecec] text-[#b91c1c]"></div>
-        </form>
+          <button
+            type="button"
+            id="tabSudah"
+            onclick="switchAuthTab('login')"
+            class="py-2 rounded-lg text-xs font-extrabold transition text-[#5b6e62] hover:text-[#1c2421]"
+          >
+            Sudah Aktivasi
+          </button>
+        </div>
+
+        <!-- Panel 1: Belum Aktivasi (Form Lengkap - tidak diubah) -->
+        <div id="panelRegister">
+          <h3 class="font-extrabold text-lg text-[#1c2421] mb-1">Aktivasi Travel Pass</h3>
+          <p class="text-xs font-light text-[#5b6e62] mb-4">
+            Lengkapi data diri Anda terlebih dahulu untuk membuka E-Book dan mengumpulkan stamp.
+          </p>
+          <form id="registerForm" onsubmit="daftarCustomer(event)" class="space-y-3">
+            <div>
+              <label for="regNama" class="block text-xs font-bold text-[#1c2421] mb-1">Nama Lengkap</label>
+              <input
+                type="text"
+                id="regNama"
+                required
+                placeholder="Contoh: Budi Santoso"
+                class="w-full px-3.5 py-2.5 border border-[#cfdcd3] rounded-xl text-sm font-bold focus:outline-none focus:border-gojek focus:ring-2 focus:ring-gojek/20"
+              />
+            </div>
+            <div>
+              <label for="regWa" class="block text-xs font-bold text-[#1c2421] mb-1">Nomor WA / GoPay</label>
+              <input
+                type="tel"
+                id="regWa"
+                required
+                placeholder="Contoh: 081234567890"
+                class="w-full px-3.5 py-2.5 border border-[#cfdcd3] rounded-xl text-sm font-bold focus:outline-none focus:border-gojek focus:ring-2 focus:ring-gojek/20"
+              />
+            </div>
+            <div>
+              <label for="regAsal" class="block text-xs font-bold text-[#1c2421] mb-1">Asal Kota / Daerah</label>
+              <input
+                type="text"
+                id="regAsal"
+                required
+                placeholder="Contoh: Jakarta / Bandung"
+                class="w-full px-3.5 py-2.5 border border-[#cfdcd3] rounded-xl text-sm font-bold focus:outline-none focus:border-gojek focus:ring-2 focus:ring-gojek/20"
+              />
+            </div>
+            <button
+              type="submit"
+              id="regBtn"
+              class="w-full bg-gojek hover:bg-gojekDark active:scale-[0.98] text-white font-extrabold text-sm py-3 rounded-xl transition shadow-sm"
+            >
+              Buka E-Book Saya
+            </button>
+            <div id="regMsg" class="hidden p-3 rounded-xl text-xs font-bold bg-[#fdecec] text-[#b91c1c]"></div>
+          </form>
+        </div>
+
+        <!-- Panel 2: Sudah Aktivasi (Cukup Masukkan Nama) -->
+        <div id="panelLogin" class="hidden">
+          <h3 class="font-extrabold text-lg text-[#1c2421] mb-1">Masuk ke E-Book</h3>
+          <p class="text-xs font-light text-[#5b6e62] mb-4">
+            Sudah pernah aktivasi? Masukkan nama lengkap sesuai saat pendaftaran.
+          </p>
+          <form id="loginNameForm" onsubmit="masukDenganNama(event)" class="space-y-3">
+            <div>
+              <label for="loginNama" class="block text-xs font-bold text-[#1c2421] mb-1">Nama Lengkap</label>
+              <input
+                type="text"
+                id="loginNama"
+                required
+                placeholder="Contoh: Budi Santoso"
+                class="w-full px-3.5 py-2.5 border border-[#cfdcd3] rounded-xl text-sm font-bold focus:outline-none focus:border-gojek focus:ring-2 focus:ring-gojek/20"
+              />
+            </div>
+            <button
+              type="submit"
+              id="loginNameBtn"
+              class="w-full bg-gojek hover:bg-gojekDark active:scale-[0.98] text-white font-extrabold text-sm py-3 rounded-xl transition shadow-sm"
+            >
+              Masuk ke E-Book
+            </button>
+            <div id="loginNameMsg" class="hidden p-3 rounded-xl text-xs font-bold bg-[#fdecec] text-[#b91c1c]"></div>
+          </form>
+        </div>
       </div>
 
       <!-- Konten Utama E-Book -->
@@ -275,6 +341,61 @@
       });
       setPage("all");
 
+      function switchAuthTab(mode) {
+        const isReg = mode === "register";
+        document.getElementById("panelRegister").classList.toggle("hidden", !isReg);
+        document.getElementById("panelLogin").classList.toggle("hidden", isReg);
+        document.getElementById("tabBelum").className = isReg
+          ? "py-2 rounded-lg text-xs font-extrabold transition bg-gojek text-white shadow-sm"
+          : "py-2 rounded-lg text-xs font-extrabold transition text-[#5b6e62] hover:text-[#1c2421]";
+        document.getElementById("tabSudah").className = !isReg
+          ? "py-2 rounded-lg text-xs font-extrabold transition bg-gojek text-white shadow-sm"
+          : "py-2 rounded-lg text-xs font-extrabold transition text-[#5b6e62] hover:text-[#1c2421]";
+      }
+
+      function keluarPass() {
+        tutupModal();
+        localStorage.removeItem(CUST_STORAGE_KEY);
+        currentCustId = "";
+        document.getElementById("mainContent").classList.add("hidden");
+        document.getElementById("headerProgress").classList.add("hidden");
+        document.getElementById("exitBtn").classList.add("hidden");
+        document.getElementById("registerBox").classList.remove("hidden");
+        document.getElementById("custGreeting").textContent = "Silakan aktivasi atau masuk untuk membuka E-Book.";
+      }
+
+      async function masukDenganNama(e) {
+        e.preventDefault();
+        const nama = document.getElementById("loginNama").value.trim();
+        const btn = document.getElementById("loginNameBtn");
+        const msgEl = document.getElementById("loginNameMsg");
+        if (!nama) return;
+
+        msgEl.classList.add("hidden");
+        btn.disabled = true;
+        btn.textContent = "Mencari data...";
+
+        try {
+          const res = await fetch(`${API_URL}?action=loginByName&nama=${encodeURIComponent(nama)}`);
+          const data = await res.json();
+          if (!data.ok || !data.customer || !data.customer.id) {
+            msgEl.textContent = data.message || "Nama tidak ditemukan. Pastikan sesuai saat aktivasi.";
+            msgEl.classList.remove("hidden");
+            return;
+          }
+
+          currentCustId = String(data.customer.id).trim().toUpperCase();
+          localStorage.setItem(CUST_STORAGE_KEY, currentCustId);
+          await loadCustomer();
+        } catch (err) {
+          msgEl.textContent = "Gagal terhubung ke server. Coba lagi.";
+          msgEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Masuk ke E-Book";
+        }
+      }
+
       async function daftarCustomer(e) {
         e.preventDefault();
         const nama = document.getElementById("regNama").value.trim();
@@ -323,9 +444,11 @@
         const registerBox = document.getElementById("registerBox");
         const mainContent = document.getElementById("mainContent");
         const headerProgress = document.getElementById("headerProgress");
+        const exitBtn = document.getElementById("exitBtn");
 
         if (!currentCustId) {
-          document.getElementById("custGreeting").textContent = "Silakan isi data diri Anda untuk membuka E-Book.";
+          document.getElementById("custGreeting").textContent = "Silakan aktivasi atau masuk untuk membuka E-Book.";
+          exitBtn.classList.add("hidden");
           registerBox.classList.remove("hidden");
           return;
         }
@@ -336,7 +459,8 @@
           if (!data.ok) {
             localStorage.removeItem(CUST_STORAGE_KEY);
             currentCustId = "";
-            document.getElementById("custGreeting").textContent = "Silakan isi data diri Anda untuk membuka E-Book.";
+            document.getElementById("custGreeting").textContent = "Silakan aktivasi atau masuk untuk membuka E-Book.";
+            exitBtn.classList.add("hidden");
             registerBox.classList.remove("hidden");
             return;
           }
@@ -345,6 +469,7 @@
           registerBox.classList.add("hidden");
           mainContent.classList.remove("hidden");
           headerProgress.classList.remove("hidden");
+          exitBtn.classList.remove("hidden");
           document.getElementById("custGreeting").textContent = `Halo, ${c.nama}`;
 
           const total = Number(c.total_stamp) || 0;
