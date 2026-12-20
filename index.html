@@ -388,7 +388,7 @@
           localStorage.setItem(CUST_STORAGE_KEY, currentCustId);
           await loadCustomer();
         } catch (err) {
-          msgEl.textContent = "Gagal terhubung ke server. Coba lagi.";
+          msgEl.textContent = `Gagal menghubungi Apps Script (${err.message || "koneksi gagal"}). Periksa URL Web App dan akses deployment.`;
           msgEl.classList.remove("hidden");
         } finally {
           btn.disabled = false;
@@ -432,7 +432,7 @@
           localStorage.setItem(CUST_STORAGE_KEY, currentCustId);
           await loadCustomer();
         } catch (err) {
-          msgEl.textContent = "Gagal terhubung ke server. Coba lagi.";
+          msgEl.textContent = `Gagal menghubungi Apps Script (${err.message || "koneksi gagal"}). Periksa URL Web App dan akses deployment.`;
           msgEl.classList.remove("hidden");
         } finally {
           btn.disabled = false;

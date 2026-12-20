@@ -141,7 +141,7 @@
         localStorage.setItem("spg_session", JSON.stringify(spgSession));
         inisiasiScannerUI();
       } catch (err) {
-        tampilMsg("loginMsg", "Gagal terhubung ke server.", false);
+        tampilMsg("loginMsg", `Gagal menghubungi Apps Script (${err.message || "koneksi gagal"}). Periksa URL Web App dan akses deployment.`, false);
       }
     }
 
@@ -219,7 +219,7 @@
         const namaTampil = data.customer_nama || target.customer_nama || target.customer_id;
         tampilMsg("scanMsg", data.ok ? `✅ ${namaTampil} berhasil di-stamp!` : `❌ ${data.message}`, data.ok);
       } catch (err) {
-        tampilMsg("scanMsg", "Gagal mengirim validasi.", false);
+        tampilMsg("scanMsg", `Gagal mengirim validasi ke Apps Script (${err.message || "koneksi gagal"}). Cek deployment Web App.`, false);
       }
       document.getElementById("rescanBtn").classList.remove("hidden");
     }
